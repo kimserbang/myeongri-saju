@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#075f57">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="사주 공부 노트">
+  <title>명리학 사주 계산·공부 양식</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/app-icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">명리학 계산과 기록</p>
+      <h1>사주 공부 노트</h1>
+    </div>
+    <div class="header-actions no-print">
+      <button class="button secondary" id="saveWord">Word 저장</button>
+      <button class="button primary compact" id="printPage">PDF 저장</button>
+      <details class="export-menu">
+        <summary>다른 저장</summary>
+        <div class="export-menu-panel">
+          <button class="button secondary" id="saveFullTaeseWord">전체 태세 포함 Word</button>
+          <button class="button secondary" id="saveAllWord">저장목록 전체 Word</button>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel input-panel no-print">
+      <div class="section-title">
+        <div><span>01</span><h2>사주 입력</h2></div>
+        <p>필수 정보만 입력한 뒤 계산하세요.</p>
+      </div>
+      <form id="birthForm" class="form-grid">
+        <label>이름<input id="personName" type="text" list="savedNameOptions" placeholder="이름 입력 또는 저장된 이름 선택"><datalist id="savedNameOptions"></datalist></label>
+        <label>성별<select id="gender"><option value="1">남성</option><option value="0">여성</option></select></label>
+        <label>달력<select id="calendar"><option value="solar">양력</option><option value="lunar">음력</option></select></label>
+        <label>연도<input id="year" type="number" value="1990" min="1" max="9999" required></label>
+        <label>월<input id="month" type="number" value="1" min="1" max="12" required></label>
+        <label>일<input id="day" type="number" value="1" min="1" max="31" required></label>
+        <label>출생시간<select id="timeStatus"><option value="known">알고 있음</option><option value="unknown">모름</option><option value="manual" selected>시주 직접 입력</option></select></label>
+        <label>시<input id="hour" type="number" value="12" min="0" max="23" required></label>
+        <label>분<input id="minute" type="number" value="0" min="0" max="59" required></label>
+        <label>시주 직접 입력<input id="manualTime" type="text" maxlength="2" placeholder="예: 정축, 신해" disabled></label>
+        <label>원국 8자 입력<input id="pillarsSearch" type="text" maxlength="16" placeholder="예: 임자무신신미경인"></label>
+        <details class="advanced-inputs">
+          <summary>달력·지역 고급 설정</summary>
+          <div class="advanced-fields">
+            <label>윤달<select id="leap"><option value="no">평달</option><option value="yes">윤달</option></select></label>
+            <label>기원<select id="era"><option value="ce">서기</option><option value="bce">기원전</option></select></label>
+            <label>출생 지역<select id="region">
+              <option value="126.978">서울</option><option value="126.7052">인천</option>
+              <option value="127.3845">대전</option><option value="128.6014">대구</option>
+              <option value="129.0756">부산</option><option value="129.3114">울산</option>
+              <option value="126.8526">광주</option><option value="126.5312">제주</option>
+              <option value="custom">직접 입력</option>
+            </select></label>
+            <label>경도(동경)<input id="longitude" type="number" value="126.978" min="110" max="150" step="0.0001" disabled></label>
+          </div>
+        </details>
+        <div class="submit-wrap form-actions">
+          <button class="button secondary lookup" id="loadByName" type="button">이름으로 불러오기</button>
+          <button class="button secondary lookup" id="calculateByPillars" type="button">원국으로 계산</button>
+          <button class="button secondary lookup" id="loadByPillars" type="button">원국으로 불러오기</button>
+          <button class="button secondary" id="newPerson" type="button">새 입력</button>
+          <button class="button primary" type="submit">사주 계산하기</button>
+          <button class="button add" id="addPerson" type="button">저장목록에 추가</button>
+        </div>
+      </form>
+      <p id="error" class="error" role="alert"></p>
+    </section>
+
+    <details class="panel roster-panel no-print" id="rosterDetails">
+      <summary class="roster-summary">
+        <span class="section-number">02</span>
+        <span><strong>사주 저장목록</strong><small><b id="studentCount">0명</b> 저장됨 · 날짜별로 보기</small></span>
+      </summary>
+      <details class="memo-editor">
+        <summary>일반 메모 작성</summary>
+        <div class="memo-fields">
+          <input id="memoTitle" type="text" placeholder="메모 제목 (선택)">
+          <textarea id="memoContent" placeholder="사주와 관계없이 자유롭게 메모하세요."></textarea>
+          <div><button class="button secondary" id="newMemo" type="button">새 메모</button><button class="button primary compact" id="saveMemo" type="button">메모 저장</button></div>
+        </div>
+      </details>
+      <div id="studentList" class="student-list"><p class="empty roster-empty">아직 저장된 사주가 없습니다.</p></div>
+    </details>
+
+    <section id="report" class="report is-empty">
+      <div class="report-heading">
+        <div><p class="eyebrow">命理學 STUDY SHEET</p><h2>사주 명식</h2></div>
+        <div class="identity"><strong id="outName">이름 미입력</strong><span id="outBirth">생년월일을 입력해 주세요</span></div>
+      </div>
+
+      <div class="notice" id="timeNotice">실제 한국시를 자연시로 환산하여 계산합니다.</div>
+      <div class="pillars-wrap table-scroll"><table class="pillars" aria-label="사주 명식">
+        <thead><tr><th>구분</th><th>년주</th><th>월주</th><th>일주</th><th>시주</th></tr></thead>
+        <tbody id="pillarBody"><tr><th>천간</th><td colspan="4" rowspan="7" class="empty">계산 결과가 이곳에 표시됩니다.</td></tr><tr><th>지지</th></tr><tr><th>오행</th></tr><tr><th>십성</th></tr><tr><th>12운성</th></tr><tr><th>지장간</th></tr><tr><th>공망</th></tr></tbody>
+      </table></div>
+
+      <section class="subpanel score-panel"><div class="subheading"><h3>월지 기준 오행 점수</h3><span>동일 6점 · 상생 3점</span></div><div id="scoreSummary" class="score-summary"><p>월지 오행 <strong>—</strong></p></div><div id="scoreBars" class="score-bars"></div></section>
+
+      <section class="relationship-panel">
+        <span>일간·월지 관계</span>
+        <strong id="dayMonthRelation">—</strong>
+        <span class="fortune-label">발복</span>
+        <strong id="fortuneBranches">—</strong>
+      </section>
+
+      <section class="subpanel dayun-section"><div class="subheading"><h3>대운</h3><span id="dayunDirection">대운을 누르면 10년 태세 표시</span></div><div id="dayunGrid" class="dayun-grid"><p class="empty">계산 후 대운이 표시됩니다.</p></div><div id="taeseGrid" class="taese-wrap"><p class="empty">대운을 선택하면 해당 10년의 태세가 표시됩니다.</p></div></section>
+
+      <section class="subpanel"><div class="subheading"><h3>풀이</h3><span>공부 내용과 해석을 기록하세요.</span></div><textarea id="notes" class="notes" placeholder="풀이를 입력하세요."></textarea></section>
+
+      <details class="settings"><summary>적용 계산 기준 보기</summary><div class="settings-grid">
+        <span>야자시 사용</span><span>한국시 → 자연시 환산</span><span>서머타임 미적용</span><span>1582.10.15 이전 율리우스력</span>
+        <span>대운 분 단위 상세계산</span><span>양남음녀 순행</span><span>음남양녀 역행</span><span>공망 일주 기준</span>
+        <span>12운성 양간 순행·음간 역행</span><span>동주 12운성 미표시</span><span>지장간 표시</span><span>월지당령 강조</span>
+      </div><p>도사폰의 사용자 설정을 참고한 독립적인 공부용 양식이며, 도사폰과 제휴된 제품이 아닙니다.</p></details>
+    </section>
+  </main>
+  <footer>명리학 공부용 개인 계산 양식</footer>
+  <script src="vendor/lunar.js"></script>
+  <script src="vendor/docx.js"></script>
+  <script src="vendor/html2canvas.min.js"></script>
+  <script src="vendor/jspdf.umd.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</body>
+</html>
